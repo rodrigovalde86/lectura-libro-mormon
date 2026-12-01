@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 import {
   BookOpen, Calendar, CheckCircle2, Circle, Flame, Palette,
   LogOut, Sparkles, ChevronLeft, ChevronRight, Lock, User,
-  Award, Check, Compass, UserPlus, Share2, Copy, MessageCircle, Users
+  Award, Check, Compass, UserPlus, Share2, Copy, MessageCircle, Users, KeyRound
 } from 'lucide-react';
 import { PLAN_LECTURAS } from './plan.js';
 import { CITAS_LIAHONA, DIAS_POR_CITA } from './citas.js';
@@ -358,6 +358,11 @@ export default function App() {
   const [passForm, setPassForm] = useState('');
   const [errorAuth, setErrorAuth] = useState('');
   const [procesandoAuth, setProcesandoAuth] = useState(false);
+  const [codigoForm, setCodigoForm] = useState('');
+  const [errorCodigo, setErrorCodigo] = useState('');
+  // Mientras se entra con un código, la pantalla de inicio se mantiene y no se prepara una familia aparte
+  const [vinculando, setVinculando] = useState(false);
+  const vinculandoRef = useRef(false);
 
   const [nombreFamilia, setNombreFamilia] = useState('');
   const [familia, setFamilia] = useState(null);
@@ -460,7 +465,7 @@ export default function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
       if (s?.user) {
-        cargarSiHaceFalta(s.user);
+        if (!vinculandoRef.current) cargarSiHaceFalta(s.user);
       } else {
         usuarioCargado.current = null;
         setProgresoListo(false);
@@ -530,6 +535,60 @@ export default function App() {
     }
   };
 
+  // Entrada solo con código (para quienes no tienen correo, por ejemplo los hijos).
+  // Se crea una sesión anónima y de inmediato se vincula al perfil que preparó el administrador de la familia.
+  const entrarConCodigo = async (e) => {
+    e.preventDefault();
+    setErrorCodigo('');
+    const codigo = codigoForm.trim().toUpperCase();
+    if (codigo.length < 6) {
+      setErrorCodigo('Escribe el código completo.');
+      return;
+    }
+
+    vinculandoRef.current = true;
+    setVinculando(true);
+    setProcesandoAuth(true);
+
+    const cancelar = async (mensaje) => {
+      await supabase.auth.signOut();
+      vinculandoRef.current = false;
+      setVinculando(false);
+      setProcesandoAuth(false);
+      setErrorCodigo(mensaje);
+    };
+
+    const { data: sesionAnonima, error: errAnonimo } = await supabase.auth.signInAnonymously();
+    if (errAnonimo || !sesionAnonima?.user) {
+      const limite = errAnonimo?.status === 429 || errAnonimo?.code === 'over_request_rate_limit';
+      const apagado = errAnonimo?.code === 'anonymous_provider_disabled' || /anonymous/i.test(errAnonimo?.message || '');
+      vinculandoRef.current = false;
+      setVinculando(false);
+      setProcesandoAuth(false);
+      setErrorCodigo(
+        apagado
+          ? 'El ingreso con código todavía no está disponible. Entra con tu correo o con Google.'
+          : limite
+          ? 'Hubo muchos intentos seguidos. Espera unos minutos e inténtalo de nuevo.'
+          : 'No pudimos conectarte. Revisa tu conexión e inténtalo de nuevo.'
+      );
+      return;
+    }
+
+    const { error: errVincular } = await supabase.rpc('vincular_cuenta', { p_codigo: codigo });
+    if (errVincular) {
+      await cancelar(errVincular.message || 'Ese código no es válido o ya fue usado.');
+      return;
+    }
+
+    usuarioCargado.current = sesionAnonima.user.id;
+    await cargarFamilia();
+    vinculandoRef.current = false;
+    setVinculando(false);
+    setProcesandoAuth(false);
+    setCodigoForm('');
+  };
+
   const compartirInvitacion = async () => {
     try {
       await navigator.share({ title: 'Lectura del Libro de Mormón', text: MENSAJE_INVITACION, url: URL_APP });
@@ -549,6 +608,13 @@ export default function App() {
   };
 
   const cerrarSesion = async () => {
+    // Quien entró solo con código no tiene correo ni contraseña: si sale, no puede volver a entrar por su cuenta
+    if (session?.user?.is_anonymous) {
+      const seguro = window.confirm(
+        'Entraste con un código, sin correo. Si sales, no podrás volver a entrar por tu cuenta y tu familia tendría que ayudarte. ¿Quieres salir de todos modos?'
+      );
+      if (!seguro) return;
+    }
     await supabase.auth.signOut();
   };
 
@@ -626,7 +692,7 @@ export default function App() {
   // ==========================================================================
   // PANTALLA DE ACCESO (GOOGLE + EMAIL/CONTRASEÑA)
   // ==========================================================================
-  if (!session) {
+  if (!session || vinculando) {
     return (
       <div className="min-h-screen bg-[#0c1626] text-white flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-[#14233C] border-2 border-[#C9A808] rounded-3xl p-8 shadow-2xl relative overflow-hidden">
@@ -755,6 +821,45 @@ export default function App() {
                   ? 'Entrar a mi Cronograma'
                   : 'Crear Cuenta y Empezar'}
               </button>
+            </form>
+
+            <div className="flex items-center gap-3 text-xs text-slate-400 pt-1">
+              <div className="h-px bg-slate-700 flex-1" />
+              <span>o con un código</span>
+              <div className="h-px bg-slate-700 flex-1" />
+            </div>
+
+            <form onSubmit={entrarConCodigo} className="space-y-2">
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                  <input
+                    type="text"
+                    value={codigoForm}
+                    onChange={(e) => setCodigoForm(e.target.value.toUpperCase())}
+                    maxLength={8}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    placeholder="CÓDIGO"
+                    aria-label="Código"
+                    className="w-full bg-[#0c1626] border border-slate-600 focus:border-[#C9A808] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white outline-none tracking-[0.25em] uppercase"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={procesandoAuth || codigoForm.trim().length < 6}
+                  className="shrink-0 bg-[#C9A808] hover:bg-[#b59607] disabled:opacity-50 text-[#14233C] font-bold px-5 rounded-xl text-sm transition"
+                >
+                  {vinculando ? 'Entrando...' : 'Entrar'}
+                </button>
+              </div>
+              <p className="text-xs text-slate-400 text-center">Ingresa tu código</p>
+              {errorCodigo && (
+                <p className="text-xs text-red-400 bg-red-950/50 border border-red-500/40 rounded-lg p-2.5">
+                  {errorCodigo}
+                </p>
+              )}
             </form>
           </div>
         </div>
