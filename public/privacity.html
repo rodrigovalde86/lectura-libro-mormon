@@ -23,6 +23,7 @@
     }
     h1, h2 { color: #C9A808; }
     a { color: #C9A808; }
+    .enlaces { margin-top: 1.5rem; font-size: 0.9rem; }
     .back {
       display: inline-block;
       margin-top: 1.5rem;
@@ -38,7 +39,7 @@
 <body>
   <div class="container">
     <h1>Política de Privacidad</h1>
-    <p><strong>Última actualización:</strong> Noviembre de 2026</p>
+    <p><strong>Última actualización:</strong> Diciembre de 2026</p>
     <p>
       La aplicación web <strong>Lectura del Libro de Mormón</strong> (disponible en
       <a href="https://lectura-libro-mormon.vercel.app">lectura-libro-mormon.vercel.app</a>)
@@ -48,29 +49,77 @@
 
     <h2>1. Datos que recopilamos</h2>
     <ul>
-      <li><strong>Datos de cuenta:</strong> Nombre y dirección de correo electrónico proporcionados al registrarse o al iniciar sesión mediante Google OAuth.</li>
-      <li><strong>Progreso de lectura:</strong> Registro de los días marcados como leídos dentro del plan anual de 365 días.</li>
+      <li><strong>Datos de cuenta:</strong> nombre y dirección de correo electrónico proporcionados al registrarte o al iniciar sesión con Google. De Google recibimos solamente tu nombre y tu correo.</li>
+      <li><strong>Progreso de lectura:</strong> registro de los días marcados como leídos dentro del plan anual de 365 días.</li>
+      <li><strong>Familia:</strong> el nombre de la familia y de cada persona que la integra, y el parentesco si quien administra decide indicarlo.</li>
+      <li><strong>Amigos y ánimos:</strong> las conexiones de amistad entre personas y los mensajes de ánimo predefinidos que se envían entre ellas.</li>
+      <li><strong>Ingreso con código:</strong> quien entra solo con un código no aporta correo ni contraseña. Se crea una sesión anónima, con un identificador interno, vinculada al perfil que preparó el administrador de la familia.</li>
+      <li><strong>Datos técnicos:</strong> al cargar la página, los servidores reciben datos básicos de la conexión, como la dirección IP y el tipo de navegador.</li>
     </ul>
 
     <h2>2. Uso de la información</h2>
     <p>
-      Los datos se utilizan exclusivamente para autenticar tu sesión y sincronizar tu avance
-      de lectura entre dispositivos. No vendemos, alquilamos ni compartimos tu información
-      personal con terceros con fines comerciales o publicitarios.
+      Los datos se utilizan exclusivamente para autenticar tu sesión, sincronizar tu avance
+      de lectura entre dispositivos y permitir las funciones de familia y amigos.
+      No vendemos, alquilamos ni compartimos tu información personal con terceros con fines
+      comerciales o publicitarios. No usamos publicidad ni herramientas de estadísticas.
     </p>
 
-    <h2>3. Almacenamiento y seguridad</h2>
+    <h2>3. Quién puede ver qué</h2>
+    <ul>
+      <li><strong>Tu familia:</strong> las personas de una misma familia ven el avance de lectura de las demás y pueden enviarse ánimos.</li>
+      <li><strong>Tus amigos:</strong> solo ven tu nombre, tu porcentaje de avance y si leíste hoy, y pueden enviarte ánimos. No ven tu correo.</li>
+      <li><strong>Nadie más.</strong> Las personas ajenas a tu familia y a tus amigos no pueden ver tus datos.</li>
+    </ul>
+
+    <h2>4. Niñas, niños y adolescentes</h2>
     <p>
-      La autenticación y el almacenamiento del progreso se gestionan mediante Supabase con
-      conexiones cifradas (HTTPS) y políticas de acceso restringido por usuario.
+      Los perfiles de menores de edad los crea un adulto que administra la familia, quien es responsable de
+      hacerlo con conocimiento de sus padres o tutores. La aplicación no pide correo a los menores. Pueden
+      usar un código que les entrega el administrador. De los menores solo se guarda el nombre que se escribe
+      en su perfil, el parentesco si se indica, y su progreso de lectura.
     </p>
 
-    <h2>4. Eliminación de datos y contacto</h2>
+    <h2>5. Almacenamiento y seguridad</h2>
     <p>
-      Puedes solicitar la eliminación completa de tu cuenta y de tu historial de lectura en
-      cualquier momento escribiendo a: <strong>rvrodrigovaldebenito@gmail.com</strong>.
+      La autenticación y el almacenamiento de los datos se gestionan mediante Supabase, con
+      conexiones cifradas (HTTPS) y acceso restringido: cada persona solo puede consultar y modificar
+      lo que le corresponde. La aplicación se publica mediante Vercel. Aplicamos medidas técnicas para
+      reducir riesgos, pero ningún sistema en internet es completamente invulnerable.
     </p>
 
+    <h2>6. Proveedores que intervienen</h2>
+    <ul>
+      <li><strong>Supabase:</strong> base de datos y autenticación.</li>
+      <li><strong>Vercel:</strong> alojamiento de la aplicación.</li>
+      <li><strong>Google:</strong> solo si eliges iniciar sesión con tu cuenta de Google.</li>
+    </ul>
+
+    <h2>7. Cookies y almacenamiento en el navegador</h2>
+    <p>
+      La aplicación no usa cookies propias. Guarda en tu navegador solo lo necesario para mantener tu sesión.
+      Más detalles en la <a href="/cookies.html">Política de Cookies</a>.
+    </p>
+
+    <h2>8. Tus derechos y eliminación de datos</h2>
+    <p>
+      Puedes pedir en cualquier momento ver, corregir o eliminar tus datos, incluida la eliminación
+      completa de tu cuenta y de tu historial de lectura, escribiendo a:
+      <strong>rvrodrigovaldebenito@gmail.com</strong>.
+      Además, quien administra una familia puede quitar a una persona desde la aplicación, y con ello se
+      borra también su avance de lectura.
+    </p>
+
+    <h2>9. Cambios en esta política</h2>
+    <p>
+      Si la aplicación cambia la forma de tratar tus datos, actualizaremos esta página y la fecha de
+      "última actualización" antes de hacerlo.
+    </p>
+
+    <p class="enlaces">
+      <a href="/cookies.html">Política de Cookies</a> ·
+      <a href="/terms.html">Condiciones del Servicio</a>
+    </p>
     <a href="/" class="back">← Volver a la aplicación</a>
   </div>
 </body>
